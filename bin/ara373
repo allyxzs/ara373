@@ -1,0 +1,78 @@
+#!/bin/sh
+# Lançador do ARA 373 — Teoria das singularidades em Singular.
+# Acha o Singular em $SINGULAR, ~/singular-ara373 (extração local
+# dos .debs do Ubuntu 24.04, sem instalar nada no sistema) ou no
+# PATH (Singular ou singular). O comando vai em -u "..." e o
+# código de saída volta na última linha "@@ARA373-SAIDA:n", que
+# este lançador retira da saída (o Singular sai sempre com 0).
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$DIR" || exit 1
+if [ -z "${PATH:-}" ]; then
+  PATH="/usr/local/bin:/usr/bin:/bin"
+  export PATH
+fi
+if [ -z "${HOME:-}" ]; then
+  HOME=$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)
+  export HOME
+fi
+SINGULAR_BIN=""
+if [ -n "${SINGULAR:-}" ] && [ -x "$SINGULAR" ]; then
+  SINGULAR_BIN="$SINGULAR"
+else
+  # extração local: em $HOME ou relativa ao projeto (~/workspace/ara373
+  # -> ~/singular-ara373), para funcionar mesmo com env -i
+  for BASE in "$HOME" "$DIR/../.." "$DIR/.."; do
+    if [ -x "$BASE/singular-ara373/usr/bin/Singular" ]; then
+      SINGULAR_BIN="$BASE/singular-ara373/usr/bin/Singular"
+      # a extração local precisa das bibliotecas que vieram nos .debs
+      if [ -d "$BASE/singular-ara373/usr/lib/x86_64-linux-gnu" ]; then
+        LD_LIBRARY_PATH="$BASE/singular-ara373/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        export LD_LIBRARY_PATH
+      fi
+      break
+    fi
+  done
+fi
+if [ -z "$SINGULAR_BIN" ]; then
+  if command -v Singular >/dev/null 2>&1; then
+    SINGULAR_BIN="Singular"
+  elif command -v singular >/dev/null 2>&1; then
+    SINGULAR_BIN="singular"
+  fi
+fi
+if [ -z "$SINGULAR_BIN" ]; then
+  echo "Erro: Singular não encontrado (procurei \$SINGULAR, ~/singular-ara373 e PATH)." >&2
+  echo "Instale com: sudo apt install singular" >&2
+  exit 1
+fi
+# junta os argumentos numa string só para o -u do Singular
+COMANDO=""
+for arg in "$@"; do
+  if [ -z "$COMANDO" ]; then
+    COMANDO="$arg"
+  else
+    COMANDO="$COMANDO $arg"
+  fi
+done
+SAIDA_TMP=$(mktemp "${TMPDIR:-/tmp}/ara373-out.XXXXXX")
+ERRO_TMP=$(mktemp "${TMPDIR:-/tmp}/ara373-err.XXXXXX")
+LC_ALL=C.UTF-8 "$SINGULAR_BIN" -q --no-warn --no-rc \
+  -u "$COMANDO" src/main.sing >"$SAIDA_TMP" 2>"$ERRO_TMP"
+ULTIMA=$(tail -n 1 "$SAIDA_TMP")
+case "$ULTIMA" in
+  "@@ARA373-SAIDA:"*)
+    CODIGO=${ULTIMA#@@ARA373-SAIDA:}
+    # imprime tudo menos a última linha (o marcador)
+    sed '$d' "$SAIDA_TMP"
+    cat "$ERRO_TMP" >&2
+    rm -f "$SAIDA_TMP" "$ERRO_TMP"
+    exit "$CODIGO"
+    ;;
+  *)
+    # sem marcador: o núcleo quebrou; mostra tudo e sai com 1
+    cat "$SAIDA_TMP"
+    cat "$ERRO_TMP" >&2
+    rm -f "$SAIDA_TMP" "$ERRO_TMP"
+    exit 1
+    ;;
+esac
