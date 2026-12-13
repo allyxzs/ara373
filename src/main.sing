@@ -1,0 +1,811 @@
+// main.sing — CLI, demo, gráfico, página e API do ARA 373
+// (teoria das singularidades em Singular).
+//
+// O lançador bin/ara373 chama o Singular com -u "<comando> [args]"
+// e este arquivo despacha. O código de saída vai numa última linha
+// "@@ARA373-SAIDA:n", que o lançador retira da saída e transforma
+// no exit code do processo (o Singular, sozinho, sai sempre com 0).
+//
+// Identidade visual: mapa topográfico de parque nacional — papel
+// creme, curvas de nível marrons e verdes, trilha tracejada
+// vermelha, rio azul, legenda, escala e rosa dos ventos. As
+// singularidades são os pontos do mapa onde a trilha se cruza,
+// faz cúspide ou beija outra trilha.
+
+LIB "sing.lib";
+LIB "hnoether.lib";
+
+ring r = 0, (x, y), ds;
+
+< "src/nucleo.sing";
+
+string SLOGAN = "Onde a trilha se cruza";
+int SAIDA = 0;
+
+// ------------------------------------------------------------------
+// Utilidades de despacho
+// ------------------------------------------------------------------
+
+proc palavras(string s)
+"USAGE: palavras(s)
+RETURN: lista das palavras de s separadas por espaço."
+{
+  list L;
+  string atual = "";
+  int i;
+  for (i = 1; i <= size(s); i++) {
+    if (s[i] == " ") {
+      if (atual != "") {
+        L[size(L) + 1] = atual;
+        atual = "";
+      }
+    } else {
+      atual = atual + s[i];
+    }
+  }
+  if (atual != "") { L[size(L) + 1] = atual; }
+  return(L);
+}
+
+proc invDe(string chave)
+"USAGE: invDe(chave)
+RETURN: invariantes da curva do catálogo com essa chave."
+{
+  return(invariantes(buscaCurva(chave)[3]));
+}
+
+proc formulaDe(string chave)
+"USAGE: formulaDe(chave)
+RETURN: fórmula formatada da curva do catálogo."
+{
+  return(fmtPoly(buscaCurva(chave)[3]));
+}
+
+// ------------------------------------------------------------------
+// Demo determinística
+// ------------------------------------------------------------------
+
+proc cmdDemo()
+{
+  list no = invDe("no");
+  list cusp = invDe("cuspide");
+  list tac = invDe("tacnode");
+  list e8 = invDe("e8");
+  list nqh = invDe("nao-qh");
+  "ARA 373 — Teoria das singularidades em Singular";
+  SLOGAN;
+  "";
+  "[1] Nó (A1): f = " + formulaDe("no")
+    + "  ·  cone tangente " + fmtPoly(no[2]) + " = (y − x)(y + x)";
+  "    multiplicidade " + string(no[1]) + " · μ = " + string(no[3])
+    + " · τ = " + string(no[4]) + " · δ = " + string(no[5])
+    + " · ramos = " + string(no[6]) + " — a trilha se cruza";
+  "";
+  "[2] Cúspide (A2): f = " + formulaDe("cuspide")
+    + "  ·  cone tangente " + fmtPoly(cusp[2]) + " (tangente dupla)";
+  "    multiplicidade " + string(cusp[1]) + " · μ = " + string(cusp[3])
+    + " · τ = " + string(cusp[4]) + " · δ = " + string(cusp[5])
+    + " · ramos = " + string(cusp[6]) + " — chega, para e volta";
+  "";
+  "[3] Tacnode (A3): f = " + formulaDe("tacnode")
+    + "  ·  dois ramos lisos com a mesma tangente";
+  "    μ = " + string(tac[3]) + " · τ = " + string(tac[4])
+    + " · δ = " + string(tac[5]) + " · ramos = " + string(tac[6])
+    + " — um beijo de trilhas";
+  "";
+  "[4] Classificação ADE (Arnold): as singularidades simples";
+  "    A_n: y² − x^(n+1) · D_n: x²y + y^(n−1) · E6: x³ + y⁴";
+  "    E7: x³ + xy³ · E8: " + formulaDe("e8")
+    + " com μ = " + string(e8[3]) + ", δ = " + string(e8[5])
+    + ", ramos = " + string(e8[6]);
+  "";
+  "[5] Álgebra de Milnor do E8: Q{x,y}/(f_x, f_y) tem dimensão "
+    + string(e8[3]);
+  "    base monomial: " + baseComoTexto(buscaCurva("e8")[3]);
+  "";
+  "[6] Blow-up do nó (carta y = xu): transformada estrita "
+    + fmtPolyOrdem(blowupY(buscaCurva("no")[3]), "x", "u", 1) + " = 0";
+  "    sobre o divisor excepcional x = 0 ficam u = 1 e u = −1:";
+  "    os dois ramos, separados. Na cúspide sobra "
+    + fmtPolyOrdem(blowupY(buscaCurva("cuspide")[3]), "x", "u", 1)
+    + " = 0, tangente ao divisor.";
+  "";
+  "[7] Gênero: cúbica nodal p_a = " + string(generoAritmetico(3))
+    + ", δ = " + string(no[5]) + " → g = "
+    + string(generoAritmetico(3) - no[5])
+    + "; cúbica lisa (elíptica) g = " + string(generoAritmetico(3));
+  "    quártica de Fermat x⁴ + y⁴ = z⁴, lisa: g = p_a = "
+    + string(generoAritmetico(4));
+  "";
+  "[8] Fora do quase-homogêneo: f = " + formulaDe("nao-qh");
+  "    μ = " + string(nqh[3]) + " mas τ = " + string(nqh[4])
+    + " — τ < μ denuncia que não é quase-homogênea";
+  "";
+  "Tudo calculado no Singular: bases de Gröbner do ideal";
+  "jacobiano (std/vdim) e δ por Hamburger-Noether.";
+}
+
+// ------------------------------------------------------------------
+// Comandos de leitura
+// ------------------------------------------------------------------
+
+proc cmdCurvas()
+{
+  "As curvas do mapa: liso, nó, cúspide e tacnode";
+  "";
+  list chaves = "liso", "no", "no-complexo", "cuspide", "tacnode";
+  int i;
+  for (i = 1; i <= size(chaves); i++) {
+    list e = buscaCurva(chaves[i]);
+    list inv = invariantes(e[3]);
+    e[2] + " (" + inv[8] + "): f = " + fmtPoly(e[3]);
+    "  " + e[4];
+    "  multiplicidade " + string(inv[1]) + " · cone tangente "
+      + fmtPoly(inv[2]) + " · μ = " + string(inv[3])
+      + " · τ = " + string(inv[4]) + " · δ = " + string(inv[5])
+      + " · ramos = " + string(inv[6]) + " · corank = "
+      + string(inv[7]);
+    "";
+  }
+  "Multiplicidade 1 = ponto liso. Multiplicidade 2 com cone de";
+  "duas retas distintas = nó; cone de reta dupla = cúspide ou";
+  "tacnode, e quem decide é o número de ramos (1 ou 2) — ou o μ.";
+}
+
+proc cmdInvariantes()
+{
+  "Invariantes do catálogo (tudo calculado no Singular)";
+  "";
+  "tipo  chave        mult    μ    τ      δ  ramos  cone tangente";
+  list L = catalogo();
+  int i;
+  for (i = 1; i <= size(L); i++) {
+    linhaTabela(L[i]);
+  }
+  "";
+  "μ = dim Q{x,y}/(f_x,f_y) e τ = dim Q{x,y}/(f,f_x,f_y), por";
+  "vdim(std(...)) — base de Gröbner no anel local ds. δ vem da";
+  "expansão de Hamburger-Noether (hnoether.lib); os ramos saem da";
+  "fórmula de Milnor μ = 2δ − r + 1. 'outra' = fora da lista";
+  "simples de Arnold. μ e τ conferem com milnor()/tjurina() de";
+  "sing.lib em todas as linhas.";
+}
+
+proc cmdADE()
+{
+  "Classificação ADE: as singularidades simples de Arnold";
+  "";
+  "  A_n (n ≥ 1):  y² − x^(n+1)      corank ≤ 1, μ = n";
+  "  D_n (n ≥ 4):  x²y + y^(n−1)     corank 2, μ = n";
+  "  E6:           x³ + y⁴           corank 2, μ = 6";
+  "  E7:           x³ + xy³          corank 2, μ = 7";
+  "  E8:           x³ + y⁵           corank 2, μ = 8";
+  "";
+  "Reconhecimento neste programa: corank 0 → A1; corank 1 → A_μ;";
+  "corank 2 com cone de 2 ou mais retas → D_μ; corank 2 com cone";
+  "triplo e μ ∈ {6,7,8} → E_μ. Conferindo no catálogo:";
+  "";
+  list chaves = "no", "cuspide", "tacnode", "a4", "a5",
+    "d4", "d5", "d6", "e6", "e7", "e8", "triplo", "nao-qh";
+  int i;
+  for (i = 1; i <= size(chaves); i++) {
+    list e = buscaCurva(chaves[i]);
+    list inv = invariantes(e[3]);
+    "  " + pad(e[1], 8) + pad(fmtPoly(e[3]), 22)
+      + "corank " + string(inv[7]) + " · μ = " + padNum(inv[3], 2)
+      + " · retas do cone " + string(retasDoCone(e[3]))
+      + "  →  " + inv[8];
+  }
+  "";
+  "Os diagramas de Dynkin são os mesmos da classificação das";
+  "álgebras de Lie simples — não é coincidência (McKay).";
+  "  A_n:  o—o—o—···—o        D_n:  o—o—···—o<o";
+  "  E6/E7/E8: uma cadeia com um galho curto no meio.";
+}
+
+proc cmdBlowup()
+{
+  "Blow-up: explodir a origem e separar os ramos";
+  "";
+  list chaves = "no", "cuspide", "tacnode", "e8";
+  int i;
+  for (i = 1; i <= size(chaves); i++) {
+    list e = buscaCurva(chaves[i]);
+    list inv = invariantes(e[3]);
+    e[2] + " (" + inv[8] + "): f = " + fmtPoly(e[3])
+      + ", multiplicidade " + string(inv[1]);
+    "  carta y = xu:  "
+      + fmtPolyOrdem(blowupY(e[3]), "x", "u", 1)
+      + " = 0   (excepcional: x = 0)";
+    "  carta x = vy:  "
+      + fmtPolyOrdem(blowupX(e[3]), "v", "y", 1)
+      + " = 0   (excepcional: y = 0)";
+    "";
+  }
+  "Leitura: no nó, a carta y = xu dá u² − x − 1 = 0, que corta o";
+  "divisor excepcional x = 0 em u = 1 e u = −1 — os dois ramos";
+  "já nascem separados e lisos. Na cúspide sobra u² − x = 0:";
+  "lisa, mas tangente ao divisor (cruzamento não normal). No";
+  "tacnode sobra u² − x² = (u − x)(u + x): um nó sobre o divisor,";
+  "que um segundo blow-up separa. No E8, a carta x = vy mostra";
+  "v³ + y² = 0 sobre o divisor: uma cúspide A2 esperando a";
+  "próxima explosão. Resolver é repetir até só restar cruzamento";
+  "normal — δ conta, no fundo, quanta resolução falta.";
+}
+
+proc cmdMilnor()
+{
+  "A álgebra de Milnor Q{x,y}/(f_x, f_y) e a de Tjurina";
+  "";
+  list chaves = "no", "cuspide", "tacnode", "d4", "e6", "e8",
+    "nao-qh";
+  int i;
+  for (i = 1; i <= size(chaves); i++) {
+    list e = buscaCurva(chaves[i]);
+    list inv = invariantes(e[3]);
+    e[2] + " (" + inv[8] + "): f = " + fmtPoly(e[3]);
+    "  base monomial (kbase da base de Gröbner do jacobiano):";
+    "    " + baseComoTexto(e[3]);
+    "  μ = " + string(inv[3]) + " (dimensão da base) · τ = "
+      + string(inv[4]);
+    "";
+  }
+  "μ conta quantas singularidades simples nascem ao perturbar f";
+  "(os pontos críticos de uma deformação genérica). τ é a";
+  "dimensão do espaço de deformações miniversais. τ = μ se, e";
+  "somente se, f é quase-homogênea (Saito) — por isso a última";
+  "linha, com τ < μ, é o exemplo fora desse mundo.";
+}
+
+proc cmdGenero()
+{
+  "Gênero: o que as singularidades custam à curva projetiva";
+  "";
+  "p_a = (d−1)(d−2)/2 é o gênero aritmético de uma curva plana";
+  "projetiva de grau d; o gênero geométrico é g = p_a − Σδ,";
+  "somando o δ de cada singularidade.";
+  "";
+  int d;
+  for (d = 1; d <= 6; d++) {
+    "  grau " + string(d) + ": p_a = "
+      + string(generoAritmetico(d));
+  }
+  "";
+  list no = invDe("no");
+  list cusp = invDe("cuspide");
+  "  cúbica nodal y² = x³ + x²:    g = " + string(generoAritmetico(3))
+    + " − " + string(no[5]) + " = "
+    + string(generoAritmetico(3) - no[5]) + "  (racional)";
+  "  cúbica cuspidal y² = x³:      g = " + string(generoAritmetico(3))
+    + " − " + string(cusp[5]) + " = "
+    + string(generoAritmetico(3) - cusp[5]) + "  (racional)";
+  "  cúbica lisa y² = x³ − x:      g = " + string(generoAritmetico(3))
+    + "  (elíptica: um buraco, um toro)";
+  "  quártica de Fermat, lisa:     g = " + string(generoAritmetico(4));
+  "  quártica com 3 nós:           g = " + string(generoAritmetico(4))
+    + " − 3·" + string(no[5]) + " = "
+    + string(generoAritmetico(4) - 3 * no[5]) + "  (racional)";
+  "";
+  "Cada nó ou cúspide derruba o gênero de 1: é o δ = 1 dos dois";
+  "fazendo o trabalho. Um tacnode (δ = 2) derruba de 2.";
+}
+
+// ------------------------------------------------------------------
+// SVG: mapa topográfico (logo e gráfico)
+// ------------------------------------------------------------------
+
+proc elipses(int cx, int cy, int rx, int ry, int n, string cor)
+"USAGE: elipses(cx, cy, rx, ry, n, cor)
+RETURN: n curvas de nível elípticas concêntricas em SVG."
+{
+  string s = "";
+  int i;
+  for (i = n; i >= 1; i--) {
+    int ex = rx * i div n;
+    int ey = ry * i div n;
+    string largura = "1";
+    if (i == n) { largura = "2"; }
+    s = s + "<ellipse cx=\"" + string(cx) + "\" cy=\"" + string(cy)
+      + "\" rx=\"" + string(ex) + "\" ry=\"" + string(ey)
+      + "\" fill=\"none\" stroke=\"" + cor
+      + "\" stroke-width=\"" + largura + "\"/>
+";
+  }
+  return(s);
+}
+
+proc rosaDosVentos(int cx, int cy)
+{
+  string s = "<g stroke=\"#5a4632\" fill=\"#5a4632\">
+";
+  s = s + "<circle cx=\"" + string(cx) + "\" cy=\"" + string(cy)
+    + "\" r=\"26\" fill=\"none\" stroke-width=\"1\"/>
+";
+  s = s + "<path d=\"M" + string(cx) + " " + string(cy - 24)
+    + " L" + string(cx + 6) + " " + string(cy)
+    + " L" + string(cx) + " " + string(cy + 24)
+    + " L" + string(cx - 6) + " " + string(cy) + " Z\"/>
+";
+  s = s + "<text x=\"" + string(cx) + "\" y=\"" + string(cy - 32)
+    + "\" text-anchor=\"middle\" font-family=\"Georgia, serif\""
+    + " font-size=\"16\" stroke=\"none\">N</text>
+";
+  s = s + "</g>
+";
+  return(s);
+}
+
+proc escala(int x0, int y0)
+{
+  string s = "<g font-family=\"Courier New, monospace\" font-size=\"11\""
+    + " fill=\"#5a4632\">
+";
+  int i;
+  for (i = 0; i <= 3; i++) {
+    string fill = "#f3ead3";
+    if (i == 0) { fill = "#5a4632"; }
+    if (i == 2) { fill = "#5a4632"; }
+    if (i < 3) {
+      s = s + "<rect x=\"" + string(x0 + 40 * i) + "\" y=\""
+        + string(y0) + "\" width=\"40\" height=\"7\" fill=\"" + fill
+        + "\" stroke=\"#5a4632\"/>
+";
+    }
+    s = s + "<text x=\"" + string(x0 + 40 * i) + "\" y=\""
+      + string(y0 + 22) + "\" text-anchor=\"middle\">"
+      + string(i) + "</text>
+";
+  }
+  s = s + "<text x=\"" + string(x0 + 132) + "\" y=\"" + string(y0 + 22)
+    + "\">km</text>
+</g>
+";
+  return(s);
+}
+
+proc cmdLogo()
+{
+  string s = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"820\""
+    + " height=\"300\" viewBox=\"0 0 820 300\">
+";
+  s = s + "<rect x=\"0\" y=\"0\" width=\"820\" height=\"300\""
+    + " fill=\"#f3ead3\"/>
+";
+  s = s + "<rect x=\"10\" y=\"10\" width=\"800\" height=\"280\""
+    + " fill=\"none\" stroke=\"#5a4632\" stroke-width=\"2\"/>
+";
+  s = s + "<rect x=\"16\" y=\"16\" width=\"788\" height=\"268\""
+    + " fill=\"none\" stroke=\"#5a4632\" stroke-width=\"1\"/>
+";
+  // curvas de nível à direita, com a trilha se cruzando no nó
+  s = s + elipses(620, 150, 150, 105, 6, "#8a6d4b");
+  s = s + elipses(620, 150, 95, 62, 4, "#6d7f4e");
+  s = s + "<path d=\"M470 250 C 540 210, 590 180, 620 150"
+    + " C 650 120, 700 90, 770 60\" fill=\"none\" stroke=\"#b03a2e\""
+    + " stroke-width=\"3\" stroke-dasharray=\"9 6\"/>
+";
+  s = s + "<path d=\"M470 60 C 540 95, 590 125, 620 150"
+    + " C 650 175, 700 215, 770 245\" fill=\"none\" stroke=\"#b03a2e\""
+    + " stroke-width=\"3\" stroke-dasharray=\"9 6\"/>
+";
+  s = s + "<circle cx=\"620\" cy=\"150\" r=\"6\" fill=\"#b03a2e\"/>
+";
+  s = s + "<text x=\"620\" y=\"132\" text-anchor=\"middle\""
+    + " font-family=\"Georgia, serif\" font-size=\"15\""
+    + " fill=\"#5a4632\">nó · μ = " + string(invDe("no")[3])
+    + "</text>
+";
+  // rio azul no canto inferior
+  s = s + "<path d=\"M30 285 C 180 262, 300 292, 470 272"
+    + " C 600 258, 720 282, 800 268\" fill=\"none\" stroke=\"#4a7fa5\""
+    + " stroke-width=\"3\"/>
+";
+  // título e slogan
+  s = s + "<text x=\"48\" y=\"92\" font-family=\"Georgia, serif\""
+    + " font-size=\"52\" letter-spacing=\"3\" fill=\"#3d2f1e\">"
+    + "ARA 373</text>
+";
+  s = s + "<text x=\"50\" y=\"126\" font-family=\"Georgia, serif\""
+    + " font-size=\"19\" fill=\"#5a4632\">teoria das singularidades"
+    + " em Singular</text>
+";
+  s = s + "<text x=\"50\" y=\"168\" font-family=\"Georgia, serif\""
+    + " font-size=\"21\" font-style=\"italic\" fill=\"#3d2f1e\">"
+    + SLOGAN + "</text>
+";
+  s = s + "<text x=\"50\" y=\"212\" font-family=\"Courier New, monospace\""
+    + " font-size=\"14\" fill=\"#5a4632\">nó μ=1 · cúspide μ=2 ·"
+    + " tacnode μ=3 · E8 μ=8</text>
+";
+  s = s + rosaDosVentos(96, 246);
+  s = s + "</svg>";
+  s;
+}
+
+proc cmdGrafico()
+{
+  list no = invDe("no");
+  list cusp = invDe("cuspide");
+  list tac = invDe("tacnode");
+  list e8 = invDe("e8");
+  string s = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"820\""
+    + " height=\"460\" viewBox=\"0 0 820 460\">
+";
+  s = s + "<rect x=\"0\" y=\"0\" width=\"820\" height=\"460\""
+    + " fill=\"#f3ead3\"/>
+";
+  s = s + "<rect x=\"10\" y=\"10\" width=\"800\" height=\"440\""
+    + " fill=\"none\" stroke=\"#5a4632\" stroke-width=\"2\"/>
+";
+  s = s + "<text x=\"32\" y=\"48\" font-family=\"Georgia, serif\""
+    + " font-size=\"24\" fill=\"#3d2f1e\">Mapa das singularidades"
+    + " — Parque Nacional ARA 373</text>
+";
+  s = s + "<text x=\"32\" y=\"72\" font-family=\"Georgia, serif\""
+    + " font-size=\"14\" font-style=\"italic\" fill=\"#5a4632\">"
+    + SLOGAN + ": curvas de nível, trilhas e os pontos onde elas"
+    + " se tocam</text>
+";
+  // três maciços de curvas de nível
+  s = s + elipses(200, 215, 145, 105, 7, "#8a6d4b");
+  s = s + elipses(200, 215, 90, 60, 4, "#6d7f4e");
+  s = s + elipses(470, 175, 120, 85, 6, "#8a6d4b");
+  s = s + elipses(470, 175, 70, 45, 3, "#6d7f4e");
+  s = s + elipses(665, 300, 115, 90, 8, "#8a6d4b");
+  s = s + elipses(665, 300, 65, 48, 4, "#6d7f4e");
+  // rio
+  s = s + "<path d=\"M24 420 C 200 385, 330 430, 500 398"
+    + " C 640 372, 740 405, 798 388\" fill=\"none\" stroke=\"#4a7fa5\""
+    + " stroke-width=\"4\"/>
+";
+  s = s + "<text x=\"330\" y=\"412\" font-family=\"Georgia, serif\""
+    + " font-size=\"13\" font-style=\"italic\" fill=\"#4a7fa5\">"
+    + "rio do Blow-up</text>
+";
+  // trilha que se cruza no nó (200,215)
+  s = s + "<path d=\"M60 330 C 120 280, 165 245, 200 215"
+    + " C 240 180, 300 140, 380 118\" fill=\"none\" stroke=\"#b03a2e\""
+    + " stroke-width=\"3\" stroke-dasharray=\"9 6\"/>
+";
+  s = s + "<path d=\"M70 110 C 125 155, 168 188, 200 215"
+    + " C 235 245, 300 285, 390 305\" fill=\"none\" stroke=\"#b03a2e\""
+    + " stroke-width=\"3\" stroke-dasharray=\"9 6\"/>
+";
+  // trilha da cúspide em (470,175): chega e volta
+  s = s + "<path d=\"M380 118 C 420 140, 455 158, 470 175"
+    + " C 452 196, 420 222, 392 252\" fill=\"none\" stroke=\"#b03a2e\""
+    + " stroke-width=\"3\" stroke-dasharray=\"9 6\"/>
+";
+  // trilha do tacnode ligando ao E8
+  s = s + "<path d=\"M390 305 C 470 330, 560 330, 665 300"
+    + " C 720 285, 760 250, 790 205\" fill=\"none\" stroke=\"#b03a2e\""
+    + " stroke-width=\"3\" stroke-dasharray=\"9 6\"/>
+";
+  // marcadores e rótulos com mu calculado
+  s = s + "<circle cx=\"200\" cy=\"215\" r=\"6\" fill=\"#b03a2e\"/>
+";
+  s = s + "<text x=\"200\" y=\"198\" text-anchor=\"middle\""
+    + " font-family=\"Georgia, serif\" font-size=\"15\""
+    + " fill=\"#3d2f1e\">nó A1 · μ = " + string(no[3])
+    + " · δ = " + string(no[5]) + "</text>
+";
+  s = s + "<circle cx=\"470\" cy=\"175\" r=\"6\" fill=\"#b03a2e\"/>
+";
+  s = s + "<text x=\"470\" y=\"158\" text-anchor=\"middle\""
+    + " font-family=\"Georgia, serif\" font-size=\"15\""
+    + " fill=\"#3d2f1e\">cúspide A2 · μ = " + string(cusp[3])
+    + " · δ = " + string(cusp[5]) + "</text>
+";
+  s = s + "<circle cx=\"520\" cy=\"322\" r=\"6\" fill=\"#b03a2e\"/>
+";
+  s = s + "<text x=\"520\" y=\"348\" text-anchor=\"middle\""
+    + " font-family=\"Georgia, serif\" font-size=\"15\""
+    + " fill=\"#3d2f1e\">tacnode A3 · μ = " + string(tac[3])
+    + " · δ = " + string(tac[5]) + "</text>
+";
+  s = s + "<circle cx=\"665\" cy=\"300\" r=\"7\" fill=\"#b03a2e\"/>
+";
+  s = s + "<text x=\"665\" y=\"282\" text-anchor=\"middle\""
+    + " font-family=\"Georgia, serif\" font-size=\"15\""
+    + " fill=\"#3d2f1e\">pico E8 · μ = " + string(e8[3])
+    + " · δ = " + string(e8[5]) + "</text>
+";
+  // legenda
+  s = s + "<g font-family=\"Georgia, serif\" font-size=\"13\""
+    + " fill=\"#3d2f1e\">
+";
+  s = s + "<rect x=\"32\" y=\"330\" width=\"215\" height=\"86\""
+    + " fill=\"#f8f2df\" stroke=\"#5a4632\"/>
+";
+  s = s + "<text x=\"44\" y=\"352\" font-weight=\"bold\">Legenda</text>
+";
+  s = s + "<path d=\"M44 368 L84 368\" stroke=\"#b03a2e\""
+    + " stroke-width=\"3\" stroke-dasharray=\"9 6\"/>
+";
+  s = s + "<text x=\"92\" y=\"372\">trilha (a curva)</text>
+";
+  s = s + "<ellipse cx=\"64\" cy=\"390\" rx=\"20\" ry=\"8\" fill=\"none\""
+    + " stroke=\"#8a6d4b\"/>
+";
+  s = s + "<text x=\"92\" y=\"394\">curva de nível</text>
+";
+  s = s + "<circle cx=\"64\" cy=\"406\" r=\"5\" fill=\"#b03a2e\"/>
+";
+  s = s + "<text x=\"92\" y=\"410\">singularidade</text>
+";
+  s = s + "</g>
+";
+  s = s + rosaDosVentos(752, 92);
+  s = s + escala(560, 424);
+  s = s + "</svg>";
+  s;
+}
+
+// ------------------------------------------------------------------
+// Página HTML (mapa do parque)
+// ------------------------------------------------------------------
+
+proc cmdPagina()
+{
+  string s = "<!DOCTYPE html>
+<html lang=\"pt-BR\">
+<head>
+";
+  s = s + "<meta charset=\"utf-8\">
+";
+  s = s + "<title>ARA 373 — Teoria das singularidades em Singular"
+    + "</title>
+";
+  s = s + "<style>
+"
+    + "body{background:#e9dfc4;color:#3d2f1e;"
+    + "font-family:Georgia,serif;margin:0;padding:24px}
+"
+    + ".mapa{max-width:860px;margin:0 auto;background:#f3ead3;"
+    + "border:2px solid #5a4632;outline:1px solid #5a4632;"
+    + "outline-offset:5px;padding:28px 36px}
+"
+    + "h1{letter-spacing:3px;margin:0 0 4px}
+"
+    + ".slogan{font-style:italic;font-size:19px;margin:6px 0 14px}
+"
+    + "table{border-collapse:collapse;width:100%;margin:14px 0}
+"
+    + "th,td{border-bottom:1px solid #c9b98f;padding:5px 8px;"
+    + "text-align:left}
+"
+    + "th{border-bottom:2px solid #5a4632}
+"
+    + ".trilha{color:#b03a2e;font-weight:bold}
+"
+    + ".legenda{border:1px solid #5a4632;background:#f8f2df;"
+    + "padding:12px 16px;margin:16px 0}
+"
+    + "code{font-family:'Courier New',monospace}
+"
+    + "a{color:#4a7fa5}
+"
+    + ".escala{font-family:'Courier New',monospace;font-size:12px;"
+    + "color:#5a4632}
+"
+    + "</style>
+</head>
+<body>
+<div class=\"mapa\">
+";
+  s = s + "<h1>ARA 373</h1>
+";
+  s = s + "<p>Mapa topográfico das singularidades de curvas planas"
+    + " — Parque Nacional ARA 373</p>
+";
+  s = s + "<p class=\"slogan\">" + SLOGAN + "</p>
+";
+  s = s + "<p>Curvas de nível marrons e verdes, trilha tracejada"
+    + " <span class=\"trilha\">vermelha</span>, rio azul. Cada"
+    + " marcador é um ponto onde a trilha — a curva f = 0 — se"
+    + " cruza, faz cúspide ou beija outra trilha. Os invariantes"
+    + " abaixo são calculados no Singular, por bases de Gröbner"
+    + " do ideal jacobiano.</p>
+";
+  s = s + "<table>
+<tr><th>tipo</th><th>curva</th><th>f</th>"
+    + "<th>mult</th><th>μ</th><th>τ</th><th>δ</th><th>ramos</th>"
+    + "</tr>
+";
+  list L = catalogo();
+  int i;
+  for (i = 1; i <= size(L); i++) {
+    list inv = invariantes(L[i][3]);
+    s = s + "<tr><td>" + inv[8] + "</td><td>" + L[i][2]
+      + "</td><td>" + fmtPoly(L[i][3]) + "</td><td>"
+      + string(inv[1]) + "</td><td>" + string(inv[3]) + "</td><td>"
+      + string(inv[4]) + "</td><td>" + string(inv[5]) + "</td><td>"
+      + string(inv[6]) + "</td></tr>
+";
+  }
+  s = s + "</table>
+";
+  s = s + "<div class=\"legenda\"><strong>Legenda</strong><br>
+"
+    + "<span class=\"trilha\">- - -</span> trilha (a curva) · "
+    + "curvas fechadas: curvas de nível · marcador: singularidade"
+    + "<br>μ = número de Milnor · τ = número de Tjurina · "
+    + "δ = invariante delta · mult = multiplicidade</div>
+";
+  s = s + "<form action=\"/api/curva\" method=\"get\">
+"
+    + "<label>Consultar uma curva: <select name=\"nome\">
+";
+  for (i = 1; i <= size(L); i++) {
+    s = s + "<option value=\"" + L[i][1] + "\">" + L[i][2]
+      + " (" + L[i][1] + ")</option>
+";
+  }
+  s = s + "</select></label> <button type=\"submit\">ver JSON</button>"
+    + "
+</form>
+";
+  s = s + "<form action=\"/api/genero\" method=\"get\">
+"
+    + "<label>Gênero aritmético do grau "
+    + "<input name=\"grau\" size=\"3\" value=\"3\"></label> "
+    + "<button type=\"submit\">ver JSON</button>
+</form>
+";
+  s = s + "<p>API: <a href=\"/api/resumo\">/api/resumo</a> · "
+    + "<a href=\"/api/curva?nome=cuspide\">/api/curva?nome=cuspide</a>"
+    + " · <a href=\"/api/ade\">/api/ade</a> · "
+    + "<a href=\"/api/genero?grau=4\">/api/genero?grau=4</a></p>
+";
+  s = s + "<p class=\"escala\">escala: |———|———|———| 0 1 2 3 km"
+    + " · norte ↑ · só localhost, porta 3730</p>
+";
+  s = s + "</div>
+</body>
+</html>";
+  s;
+}
+
+// ------------------------------------------------------------------
+// API JSON
+// ------------------------------------------------------------------
+
+proc cmdApi(list args)
+{
+  if (size(args) < 2) {
+    "{\"erro\":\"uso: api resumo|curva <nome>|ade|genero <grau>\"}";
+    SAIDA = 2;
+    return();
+  }
+  string rota = args[2];
+  if (rota == "resumo") {
+    "{\"projeto\":\"ARA 373\",\"tema\":\"teoria das singularidades\""
+      + ",\"linguagem\":\"Singular\",\"slogan\":\"" + SLOGAN + "\""
+      + ",\"porta\":3730,\"curvas\":" + string(size(catalogo())) + "}";
+    return();
+  }
+  if (rota == "curva") {
+    if (size(args) < 3) {
+      "{\"erro\":\"informe o nome da curva: " + chavesCatalogo()
+        + "\"}";
+      SAIDA = 2;
+      return();
+    }
+    list e = buscaCurva(args[3]);
+    if (size(e) == 0) {
+      "{\"erro\":\"curva desconhecida: " + args[3]
+        + "; opções: " + chavesCatalogo() + "\"}";
+      SAIDA = 2;
+      return();
+    }
+    jsonCurva(e);
+    return();
+  }
+  if (rota == "ade") {
+    list L = catalogo();
+    string s = "{\"curvas\":[";
+    int i;
+    int primeiro = 1;
+    for (i = 1; i <= size(L); i++) {
+      list inv = invariantes(L[i][3]);
+      if (inv[8] != "liso") {
+        if (inv[8] != "fora da lista simples") {
+          if (primeiro == 0) { s = s + ","; }
+          primeiro = 0;
+          s = s + jsonCurva(L[i]);
+        }
+      }
+    }
+    s = s + "]}";
+    s;
+    return();
+  }
+  if (rota == "genero") {
+    if (size(args) < 3) {
+      "{\"erro\":\"informe o grau, de 1 a 12\"}";
+      SAIDA = 2;
+      return();
+    }
+    int d = int(args[3]);
+    if (d < 1) {
+      "{\"erro\":\"grau inválido: " + args[3] + "; use de 1 a 12\"}";
+      SAIDA = 2;
+      return();
+    }
+    if (d > 12) {
+      "{\"erro\":\"grau inválido: " + args[3] + "; use de 1 a 12\"}";
+      SAIDA = 2;
+      return();
+    }
+    // int("3abc") vale 3 no Singular; exige a forma canônica
+    if (string(d) != args[3]) {
+      "{\"erro\":\"grau inválido: " + args[3] + "; use de 1 a 12\"}";
+      SAIDA = 2;
+      return();
+    }
+    "{\"grau\":" + string(d) + ",\"generoAritmetico\":"
+      + string(generoAritmetico(d)) + "}";
+    return();
+  }
+  "{\"erro\":\"rota desconhecida: " + rota + "\"}";
+  SAIDA = 3;
+}
+
+proc cmdAjuda()
+{
+  "Uso: ara373 <comando>";
+  "";
+  "ARA 373 — Teoria das singularidades em Singular";
+  SLOGAN;
+  "";
+  "Comandos:";
+  "  demo         apresentação determinística";
+  "  curvas       liso, nó, cúspide e tacnode em detalhe";
+  "  invariantes  tabela μ, τ, δ, ramos e cone do catálogo";
+  "  ade          classificação de Arnold (A_n, D_n, E6/E7/E8)";
+  "  blowup       transformadas estritas ao explodir a origem";
+  "  milnor       álgebras de Milnor e de Tjurina, com bases";
+  "  genero       gênero aritmético e geométrico";
+  "  grafico      mapa topográfico em SVG (stdout)";
+  "  logo         logo em SVG (stdout)";
+  "  pagina       página-mapa em HTML (stdout)";
+  "  api <rota>   JSON: resumo | curva <nome> | ade | genero <grau>";
+  "  ajuda        esta ajuda";
+  "  --version    ARA 373 1.0.0";
+  "";
+  "Curvas do catálogo: " + chavesCatalogo();
+  "Web: make serve → http://127.0.0.1:3730/ (só localhost)";
+}
+
+// ------------------------------------------------------------------
+// Despacho
+// ------------------------------------------------------------------
+
+string entrada = system("--user-option");
+list args = palavras(entrada);
+string comando = "demo";
+if (size(args) >= 1) { comando = args[1]; }
+
+if (comando == "--version") { "ARA 373 1.0.0"; }
+else { if (comando == "versao") { "ARA 373 1.0.0"; }
+else { if (comando == "demo") { cmdDemo(); }
+else { if (comando == "curvas") { cmdCurvas(); }
+else { if (comando == "invariantes") { cmdInvariantes(); }
+else { if (comando == "ade") { cmdADE(); }
+else { if (comando == "blowup") { cmdBlowup(); }
+else { if (comando == "milnor") { cmdMilnor(); }
+else { if (comando == "genero") { cmdGenero(); }
+else { if (comando == "grafico") { cmdGrafico(); }
+else { if (comando == "logo") { cmdLogo(); }
+else { if (comando == "pagina") { cmdPagina(); }
+else { if (comando == "api") { cmdApi(args); }
+else { if (comando == "ajuda") { cmdAjuda(); }
+else { if (comando == "--help") { cmdAjuda(); }
+else {
+  "Comando desconhecido: " + comando;
+  "Rode './bin/ara373 ajuda' para ver os comandos.";
+  SAIDA = 1;
+} } } } } } } } } } } } } } }
+
+"@@ARA373-SAIDA:" + string(SAIDA);
+quit;
