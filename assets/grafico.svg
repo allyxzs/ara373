@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="460" viewBox="0 0 820 460">
+<rect x="0" y="0" width="820" height="460" fill="#f3ead3"/>
+<rect x="10" y="10" width="800" height="440" fill="none" stroke="#5a4632" stroke-width="2"/>
+<text x="32" y="48" font-family="Georgia, serif" font-size="24" fill="#3d2f1e">Mapa das singularidades — Parque Nacional ARA 373</text>
+<text x="32" y="72" font-family="Georgia, serif" font-size="14" font-style="italic" fill="#5a4632">Onde a trilha se cruza: curvas de nível, trilhas e os pontos onde elas se tocam</text>
+<ellipse cx="200" cy="215" rx="145" ry="105" fill="none" stroke="#8a6d4b" stroke-width="2"/>
+<ellipse cx="200" cy="215" rx="124" ry="90" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="200" cy="215" rx="103" ry="75" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="200" cy="215" rx="82" ry="60" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="200" cy="215" rx="62" ry="45" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="200" cy="215" rx="41" ry="30" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="200" cy="215" rx="20" ry="15" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="200" cy="215" rx="90" ry="60" fill="none" stroke="#6d7f4e" stroke-width="2"/>
+<ellipse cx="200" cy="215" rx="67" ry="45" fill="none" stroke="#6d7f4e" stroke-width="1"/>
+<ellipse cx="200" cy="215" rx="45" ry="30" fill="none" stroke="#6d7f4e" stroke-width="1"/>
+<ellipse cx="200" cy="215" rx="22" ry="15" fill="none" stroke="#6d7f4e" stroke-width="1"/>
+<ellipse cx="470" cy="175" rx="120" ry="85" fill="none" stroke="#8a6d4b" stroke-width="2"/>
+<ellipse cx="470" cy="175" rx="100" ry="70" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="470" cy="175" rx="80" ry="56" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="470" cy="175" rx="60" ry="42" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="470" cy="175" rx="40" ry="28" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="470" cy="175" rx="20" ry="14" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="470" cy="175" rx="70" ry="45" fill="none" stroke="#6d7f4e" stroke-width="2"/>
+<ellipse cx="470" cy="175" rx="46" ry="30" fill="none" stroke="#6d7f4e" stroke-width="1"/>
+<ellipse cx="470" cy="175" rx="23" ry="15" fill="none" stroke="#6d7f4e" stroke-width="1"/>
+<ellipse cx="665" cy="300" rx="115" ry="90" fill="none" stroke="#8a6d4b" stroke-width="2"/>
+<ellipse cx="665" cy="300" rx="100" ry="78" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="665" cy="300" rx="86" ry="67" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="665" cy="300" rx="71" ry="56" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="665" cy="300" rx="57" ry="45" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="665" cy="300" rx="43" ry="33" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="665" cy="300" rx="28" ry="22" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="665" cy="300" rx="14" ry="11" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="665" cy="300" rx="65" ry="48" fill="none" stroke="#6d7f4e" stroke-width="2"/>
+<ellipse cx="665" cy="300" rx="48" ry="36" fill="none" stroke="#6d7f4e" stroke-width="1"/>
+<ellipse cx="665" cy="300" rx="32" ry="24" fill="none" stroke="#6d7f4e" stroke-width="1"/>
+<ellipse cx="665" cy="300" rx="16" ry="12" fill="none" stroke="#6d7f4e" stroke-width="1"/>
+<path d="M24 420 C 200 385, 330 430, 500 398 C 640 372, 740 405, 798 388" fill="none" stroke="#4a7fa5" stroke-width="4"/>
+<text x="330" y="412" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#4a7fa5">rio do Blow-up</text>
+<path d="M60 330 C 120 280, 165 245, 200 215 C 240 180, 300 140, 380 118" fill="none" stroke="#b03a2e" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M70 110 C 125 155, 168 188, 200 215 C 235 245, 300 285, 390 305" fill="none" stroke="#b03a2e" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M380 118 C 420 140, 455 158, 470 175 C 452 196, 420 222, 392 252" fill="none" stroke="#b03a2e" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M390 305 C 470 330, 560 330, 665 300 C 720 285, 760 250, 790 205" fill="none" stroke="#b03a2e" stroke-width="3" stroke-dasharray="9 6"/>
+<circle cx="200" cy="215" r="6" fill="#b03a2e"/>
+<text x="200" y="198" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#3d2f1e">nó A1 · μ = 1 · δ = 1</text>
+<circle cx="470" cy="175" r="6" fill="#b03a2e"/>
+<text x="470" y="158" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#3d2f1e">cúspide A2 · μ = 2 · δ = 1</text>
+<circle cx="520" cy="322" r="6" fill="#b03a2e"/>
+<text x="520" y="348" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#3d2f1e">tacnode A3 · μ = 3 · δ = 2</text>
+<circle cx="665" cy="300" r="7" fill="#b03a2e"/>
+<text x="665" y="282" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#3d2f1e">pico E8 · μ = 8 · δ = 4</text>
+<g font-family="Georgia, serif" font-size="13" fill="#3d2f1e">
+<rect x="32" y="330" width="215" height="86" fill="#f8f2df" stroke="#5a4632"/>
+<text x="44" y="352" font-weight="bold">Legenda</text>
+<path d="M44 368 L84 368" stroke="#b03a2e" stroke-width="3" stroke-dasharray="9 6"/>
+<text x="92" y="372">trilha (a curva)</text>
+<ellipse cx="64" cy="390" rx="20" ry="8" fill="none" stroke="#8a6d4b"/>
+<text x="92" y="394">curva de nível</text>
+<circle cx="64" cy="406" r="5" fill="#b03a2e"/>
+<text x="92" y="410">singularidade</text>
+</g>
+<g stroke="#5a4632" fill="#5a4632">
+<circle cx="752" cy="92" r="26" fill="none" stroke-width="1"/>
+<path d="M752 68 L758 92 L752 116 L746 92 Z"/>
+<text x="752" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="16" stroke="none">N</text>
+</g>
+<g font-family="Courier New, monospace" font-size="11" fill="#5a4632">
+<rect x="560" y="424" width="40" height="7" fill="#5a4632" stroke="#5a4632"/>
+<text x="560" y="446" text-anchor="middle">0</text>
+<rect x="600" y="424" width="40" height="7" fill="#f3ead3" stroke="#5a4632"/>
+<text x="600" y="446" text-anchor="middle">1</text>
+<rect x="640" y="424" width="40" height="7" fill="#5a4632" stroke="#5a4632"/>
+<text x="640" y="446" text-anchor="middle">2</text>
+<text x="680" y="446" text-anchor="middle">3</text>
+<text x="692" y="446">km</text>
+</g>
+</svg>

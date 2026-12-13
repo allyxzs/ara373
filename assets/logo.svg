@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="300" viewBox="0 0 820 300">
+<rect x="0" y="0" width="820" height="300" fill="#f3ead3"/>
+<rect x="10" y="10" width="800" height="280" fill="none" stroke="#5a4632" stroke-width="2"/>
+<rect x="16" y="16" width="788" height="268" fill="none" stroke="#5a4632" stroke-width="1"/>
+<ellipse cx="620" cy="150" rx="150" ry="105" fill="none" stroke="#8a6d4b" stroke-width="2"/>
+<ellipse cx="620" cy="150" rx="125" ry="87" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="620" cy="150" rx="100" ry="70" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="620" cy="150" rx="75" ry="52" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="620" cy="150" rx="50" ry="35" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="620" cy="150" rx="25" ry="17" fill="none" stroke="#8a6d4b" stroke-width="1"/>
+<ellipse cx="620" cy="150" rx="95" ry="62" fill="none" stroke="#6d7f4e" stroke-width="2"/>
+<ellipse cx="620" cy="150" rx="71" ry="46" fill="none" stroke="#6d7f4e" stroke-width="1"/>
+<ellipse cx="620" cy="150" rx="47" ry="31" fill="none" stroke="#6d7f4e" stroke-width="1"/>
+<ellipse cx="620" cy="150" rx="23" ry="15" fill="none" stroke="#6d7f4e" stroke-width="1"/>
+<path d="M470 250 C 540 210, 590 180, 620 150 C 650 120, 700 90, 770 60" fill="none" stroke="#b03a2e" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M470 60 C 540 95, 590 125, 620 150 C 650 175, 700 215, 770 245" fill="none" stroke="#b03a2e" stroke-width="3" stroke-dasharray="9 6"/>
+<circle cx="620" cy="150" r="6" fill="#b03a2e"/>
+<text x="620" y="132" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#5a4632">nó · μ = 1</text>
+<path d="M30 285 C 180 262, 300 292, 470 272 C 600 258, 720 282, 800 268" fill="none" stroke="#4a7fa5" stroke-width="3"/>
+<text x="48" y="92" font-family="Georgia, serif" font-size="52" letter-spacing="3" fill="#3d2f1e">ARA 373</text>
+<text x="50" y="126" font-family="Georgia, serif" font-size="19" fill="#5a4632">teoria das singularidades em Singular</text>
+<text x="50" y="168" font-family="Georgia, serif" font-size="21" font-style="italic" fill="#3d2f1e">Onde a trilha se cruza</text>
+<text x="50" y="212" font-family="Courier New, monospace" font-size="14" fill="#5a4632">nó μ=1 · cúspide μ=2 · tacnode μ=3 · E8 μ=8</text>
+<g stroke="#5a4632" fill="#5a4632">
+<circle cx="96" cy="246" r="26" fill="none" stroke-width="1"/>
+<path d="M96 222 L102 246 L96 270 L90 246 Z"/>
+<text x="96" y="214" text-anchor="middle" font-family="Georgia, serif" font-size="16" stroke="none">N</text>
+</g>
+</svg>
