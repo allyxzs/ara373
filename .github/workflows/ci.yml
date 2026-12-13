@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Singular
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y singular
+      - name: Testes
+        run: |
+          chmod +x bin/ara373
+          make test
+      - name: Versão e demo
+        run: |
+          ./bin/ara373 --version
+          ./bin/ara373 demo
+      - name: grafico.svg e logo.svg determinísticos
+        run: |
+          make grafico
+          make logo
+          git diff --exit-code assets/grafico.svg assets/logo.svg
