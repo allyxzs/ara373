@@ -1,0 +1,2 @@
+*.sing linguist-detectable=true linguist-language=Singular
+assets/*.svg linguist-detectable=false
